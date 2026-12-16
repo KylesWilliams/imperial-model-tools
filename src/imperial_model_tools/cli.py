@@ -2,6 +2,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from .compiler import compile_qc
 from .skeleton import compare_skeletons
 from .core import load_manifest, build_qc, validate, inspect_tree, analyze_log
 
@@ -22,6 +23,12 @@ def main(argv=None):
     bones = sub.add_parser("skeleton", help="Compare two SMD bone hierarchies")
     bones.add_argument("reference", type=Path)
     bones.add_argument("animation", type=Path)
+    compile_parser = sub.add_parser("compile", help="Run a trusted local StudioMDL executable")
+    compile_parser.add_argument("qc", type=Path)
+    compile_parser.add_argument("--compiler", type=Path, required=True)
+    compile_parser.add_argument("--game", type=Path, required=True)
+    compile_parser.add_argument("--timeout", type=int, default=180)
+    compile_parser.add_argument("--execute", action="store_true", help="Allow compiler to write into the game directory; use staging only")
     args = parser.parse_args(argv)
     try:
         if args.command in {"qc", "validate"}:
@@ -41,6 +48,11 @@ def main(argv=None):
             with args.output.open("w" if args.force else "x", encoding="utf-8") as f:
                 f.write(content)
             print(f"Wrote {args.output}")
+        elif args.command == "compile":
+            report = compile_qc(args.qc, args.compiler, args.game,
+                                timeout=args.timeout, dry_run=not args.execute)
+            print(json.dumps(report, indent=2))
+            return int(report["executed"] and (report["timed_out"] or report["returncode"] != 0))
         elif args.command == "skeleton":
             report = compare_skeletons(args.reference, args.animation)
             print(json.dumps(report, indent=2))
