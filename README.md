@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/KylesWilliams/imperial-model-tools/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/KylesWilliams/imperial-model-tools/actions/workflows/tests.yml)
 
-**Development preview · v0.3.0 · MIT · Python 3.10+**
+**Development preview · v0.4.0 · MIT · Python 3.10+**
 
 A dependency-free command-line toolkit for preparing Source engine models, including Garry's Mod assets. It bridges the gap between exported SMD/DMX files and the QC preparation workflow without bundling Valve tools or copyrighted game assets.
 
@@ -33,7 +33,7 @@ Required: model (relative .mdl output path), mesh (.smd/.dmx input), materials (
 
 - Generates basic QC directives and validates paths/file presence; does not validate bone weights, geometry, animation compatibility, texture references or engine limits.
 - Inspects local source/texture/compiled files and provides heuristic compiler-log suggestions.
-- Does not convert FBX/OBJ/GLB, create a player-model skeleton, run StudioMDL, generate VTF/VMT, or optimize textures. A static prop QC is not a ready-to-use player model.
+- Does not convert FBX/OBJ/GLB, create a player-model skeleton, generate VTF/VMT, or optimize textures. A static prop QC is not a ready-to-use player model.
 - Use a compatible exporter and the correct Source branch compiler separately.
 - The triangle fixture is a CLI example, not a verified in-game model.
 
@@ -66,3 +66,7 @@ The single-file add-on [blender/imperial_model_audit.py](blender/imperial_model_
 The report counts original mesh vertices and polygons, material slots, bones and deform groups, and flags unweighted, non-normalized, invalid or high-influence vertices. The default four-influence threshold is an advisory configurable property, not a claim about a specific Source compiler limit. The report inspects original mesh data rather than evaluated modifier output. It does not change the scene, generate weights, retarget bones, convert GLB/FBX to SMD, or guarantee Source compatibility. Unit tests use mock Blender objects; actual installation, UI and runtime behavior have not been verified in Blender.
 
 API references: https://docs.blender.org/api/current/bpy.types.Object.html and https://docs.blender.org/api/current/bpy.types.Bone.html.
+
+## Optional local compiler
+
+`imperial-model compile model.qc --compiler /path/to/studiomdl --game /path/to/garrysmod` previews the command without executing it. Add `--execute` to run the explicitly selected trusted compiler in the QC directory, with a configurable 1–1800 second timeout and JSON report of output, exit status and heuristic diagnostics. The game directory must contain gameinfo.txt. This is not a sandbox: the compiler can write or overwrite model outputs and read files referenced by QC. Use trusted inputs and an isolated game directory, back up existing assets, and never run as administrator. No automatic downloads, binary redistribution or compile-success certification; tests mock the process. Check actual compiled files and game behavior separately. See https://wiki.facepunch.com/gmod/Important_Filetypes.
