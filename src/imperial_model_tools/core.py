@@ -1,5 +1,6 @@
 """Small, dependency-free helpers for Source model preparation."""
 import json
+import math
 import re
 from pathlib import Path, PurePosixPath
 
@@ -56,6 +57,34 @@ def build_qc(config):
         lines.append("$staticprop")
     lines.append(f'$sequence "idle" "{sequence}" fps 30')
     refs = {mesh, sequence}
+    sequences = config.get("sequences", {})
+    includes = config.get("include_models", [])
+    if not isinstance(sequences, dict) or len(sequences) > 128:
+        raise ValueError("sequences must be an object with at most 128 entries")
+    if not isinstance(includes, list) or len(includes) > 32:
+        raise ValueError("include_models must be a list with at most 32 entries")
+    if static and (sequences or includes):
+        raise ValueError("additional animation sequences/includes are not supported for static props")
+    names = {"idle"}
+    for name, options in sequences.items():
+        safe_name(name)
+        if name.lower() in names:
+            raise ValueError(f"Duplicate sequence name: {name}")
+        names.add(name.lower())
+        if not isinstance(options, dict) or set(options) - {"mesh", "fps", "loop"}:
+            raise ValueError("invalid sequence options")
+        path = safe_path(options.get("mesh"), MESH_EXTS)
+        fps = options.get("fps", 30)
+        loop = options.get("loop", False)
+        if type(fps) not in (int, float) or not math.isfinite(fps) or not 1 <= fps <= 240:
+            raise ValueError("fps must be between 1 and 240")
+        if not isinstance(loop, bool):
+            raise ValueError("loop must be a boolean")
+        refs.add(path)
+        lines.append(f'$sequence "{name}" "{path}" fps {fps:g}' + (" loop" if loop else ""))
+    for included in includes:
+        path = safe_path(included, {".mdl"})
+        lines.append(f'$includemodel "{path}"')
     groups = config.get("bodygroups", {})
     if not isinstance(groups, dict):
         raise ValueError("bodygroups must be an object")
