@@ -1,0 +1,22 @@
+{
+  "model": "player/imperial/example.mdl",
+  "mesh": "reference.smd",
+  "idle": "idle.smd",
+  "materials": "models/player/imperial/example",
+  "surfaceprop": "flesh",
+  "static_prop": false,
+  "sequences": {
+    "walk": {
+      "mesh": "walk.smd",
+      "fps": 30,
+      "loop": true
+    }
+  },
+  "include_models": [],
+  "bodygroups": {
+    "helmet": [
+      null,
+      "helmet.smd"
+    ]
+  }
+}
