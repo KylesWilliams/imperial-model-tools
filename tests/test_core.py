@@ -44,3 +44,24 @@ class TestTools(unittest.TestCase):
             self.assertEqual(main(args), 0)
             self.assertEqual(main(args), 1)
             self.assertEqual(main(args + ["--force"]), 0)
+
+    def test_bundled_example(self):
+        from imperial_model_tools.core import load_manifest
+        example = Path(__file__).resolve().parents[1] / "examples" / "prop.json"
+        config = load_manifest(example)
+        self.assertEqual(validate(config, example.parent), [])
+        qc, refs = build_qc(config)
+        self.assertIn("$staticprop", qc)
+        self.assertEqual(refs, ["triangle.smd"])
+
+    def test_invalid_manifest_fields(self):
+        for patch in ({"static_prop": "yes"}, {"bodygroups": []}, {"bodygroups": {"hat": []}}, {"surfaceprop": "bad name"}, {"collision": "../x.smd"}):
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                build_qc({**self.config, **patch})
+
+    def test_empty_mesh(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "body.smd").touch()
+            (base / "hat.smd").write_text("test")
+            self.assertEqual(validate(self.config, base), ["Missing or empty mesh: body.smd"])
