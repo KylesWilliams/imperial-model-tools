@@ -54,3 +54,7 @@ See [TESTING.md](TESTING.md) for verified CI results and outstanding engine acce
 ## Animated model QC template
 
 See [examples/player-template.json](examples/player-template.json) for a starting manifest for an animated character. Supply your own compatible rigged SMD/DMX reference mesh, idle and walk animations, and optional helmet bodygroup. The template intentionally contains no character assets. Generate QC with the existing qc command, then validate using the validate command. Extra sequences accept mesh, fps (1–240) and loop (boolean); include_models accepts game-relative .mdl paths for external animation models. Includes are not local source files, so their presence is not checked by validate. Confirm skeleton compatibility, required animation sets, collision, hitboxes and model registration separately. This is a QC starting point, not a fully rigged or verified GMod player model. Blender integration remains planned.
+
+## Skeleton compatibility audit
+
+Run `imperial-model skeleton reference.smd walk.smd` to compare SMD node hierarchies by bone name and parent name. Reports missing/extra bones, parent differences, invalid references and cycles. Exit code 0 means the hierarchy matches; 1 means differences or invalid input. This checks hierarchy only, not transforms, weights, mesh topology, DMX files or engine compatibility. It never modifies either model.
