@@ -2,6 +2,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from .skeleton import compare_skeletons
 from .core import load_manifest, build_qc, validate, inspect_tree, analyze_log
 
 
@@ -18,6 +19,9 @@ def main(argv=None):
     inspect.add_argument("directory", type=Path)
     log = sub.add_parser("log", help="Analyze a StudioMDL log using heuristics")
     log.add_argument("file", type=Path)
+    bones = sub.add_parser("skeleton", help="Compare two SMD bone hierarchies")
+    bones.add_argument("reference", type=Path)
+    bones.add_argument("animation", type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command in {"qc", "validate"}:
@@ -37,6 +41,10 @@ def main(argv=None):
             with args.output.open("w" if args.force else "x", encoding="utf-8") as f:
                 f.write(content)
             print(f"Wrote {args.output}")
+        elif args.command == "skeleton":
+            report = compare_skeletons(args.reference, args.animation)
+            print(json.dumps(report, indent=2))
+            return int(not report["hierarchy_matches"])
         elif args.command == "inspect":
             print(json.dumps(inspect_tree(args.directory), indent=2))
         else:
