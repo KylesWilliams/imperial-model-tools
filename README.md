@@ -1,5 +1,7 @@
 # Imperial Model Tools
 
+[![CI](https://github.com/KylesWilliams/imperial-model-tools/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/KylesWilliams/imperial-model-tools/actions/workflows/tests.yml)
+
 **Development preview · v0.1.0 · MIT · Python 3.10+**
 
 A dependency-free command-line toolkit for preparing Source engine models, including Garry's Mod assets. It bridges the gap between exported SMD/DMX files and the QC preparation workflow without bundling Valve tools or copyrighted game assets.
@@ -40,3 +42,11 @@ Required: model (relative .mdl output path), mesh (.smd/.dmx input), materials (
 Run `python -m unittest discover -s tests -v` after installation.
 
 Independent community project; not affiliated with Valve or Facepunch. No Imperial Medieval server files are included.
+
+## Imperial Open Source
+
+Companion standalone projects:
+- [imperial-devkit](https://github.com/KylesWilliams/imperial-devkit)
+- [imperial-ui](https://github.com/KylesWilliams/imperial-ui)
+
+See [TESTING.md](TESTING.md) for verified CI results and outstanding engine acceptance tests. These libraries do not require or include the private Imperial game server.
