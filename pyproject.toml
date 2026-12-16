@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "imperial-model-tools"
+version = "0.1.0"
+description = "Local Source engine model preparation and QC validation tools"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.scripts]
+imperial-model = "imperial_model_tools.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

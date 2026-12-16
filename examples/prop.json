@@ -1,0 +1,7 @@
+{
+  "model": "imperial/example_triangle.mdl",
+  "mesh": "triangle.smd",
+  "materials": "models/imperial/example",
+  "surfaceprop": "default",
+  "static_prop": true
+}

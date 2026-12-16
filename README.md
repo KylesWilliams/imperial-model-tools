@@ -1,0 +1,42 @@
+# Imperial Model Tools
+
+**Development preview · v0.1.0 · MIT · Python 3.10+**
+
+A dependency-free command-line toolkit for preparing Source engine models, including Garry's Mod assets. It bridges the gap between exported SMD/DMX files and the QC preparation workflow without bundling Valve tools or copyrighted game assets.
+
+## Install
+
+From the repository root: `python -m pip install -e .` (a virtual environment is recommended).
+
+## Quick start
+
+```sh
+imperial-model validate examples/prop.json
+imperial-model qc examples/prop.json -o examples/prop.qc
+imperial-model inspect examples
+imperial-model log compiler.log
+```
+
+The first three commands use the synthetic triangle fixture. The last requires your own StudioMDL log. QC output must be beside the manifest; existing files are not overwritten unless --force is specified.
+
+## Manifest
+
+Required: model (relative .mdl output path), mesh (.smd/.dmx input), materials (relative material directory). Optional: idle (animation source; defaults to mesh), surfaceprop, static_prop, collision, bodygroups (object mapping names to lists of mesh paths or null for blank).
+
+```json
+{"model":"imperial/guard.mdl","mesh":"guard.smd","materials":"models/imperial/guard","idle":"idle.smd","bodygroups":{"helmet":[null,"helmet.smd"]}}
+```
+
+## Scope and limitations
+
+- Generates basic QC directives and validates paths/file presence; does not validate bone weights, geometry, animation compatibility, texture references or engine limits.
+- Inspects local source/texture/compiled files and provides heuristic compiler-log suggestions.
+- Does not convert FBX/OBJ/GLB, create a player-model skeleton, run StudioMDL, generate VTF/VMT, or optimize textures. A static prop QC is not a ready-to-use player model.
+- Use a compatible exporter and the correct Source branch compiler separately.
+- The triangle fixture is a CLI example, not a verified in-game model.
+
+## Development
+
+Run `python -m unittest discover -s tests -v` after installation.
+
+Independent community project; not affiliated with Valve or Facepunch. No Imperial Medieval server files are included.
