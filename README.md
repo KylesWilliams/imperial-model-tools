@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/KylesWilliams/imperial-model-tools/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/KylesWilliams/imperial-model-tools/actions/workflows/tests.yml)
 
-**Development preview · v0.2.0 · MIT · Python 3.10+**
+**Development preview · v0.3.0 · MIT · Python 3.10+**
 
 A dependency-free command-line toolkit for preparing Source engine models, including Garry's Mod assets. It bridges the gap between exported SMD/DMX files and the QC preparation workflow without bundling Valve tools or copyrighted game assets.
 
@@ -53,8 +53,16 @@ See [TESTING.md](TESTING.md) for verified CI results and outstanding engine acce
 
 ## Animated model QC template
 
-See [examples/player-template.json](examples/player-template.json) for a starting manifest for an animated character. Supply your own compatible rigged SMD/DMX reference mesh, idle and walk animations, and optional helmet bodygroup. The template intentionally contains no character assets. Generate QC with the existing qc command, then validate using the validate command. Extra sequences accept mesh, fps (1–240) and loop (boolean); include_models accepts game-relative .mdl paths for external animation models. Includes are not local source files, so their presence is not checked by validate. Confirm skeleton compatibility, required animation sets, collision, hitboxes and model registration separately. This is a QC starting point, not a fully rigged or verified GMod player model. Blender integration remains planned.
+See [examples/player-template.json](examples/player-template.json) for a starting manifest for an animated character. Supply your own compatible rigged SMD/DMX reference mesh, idle and walk animations, and optional helmet bodygroup. The template intentionally contains no character assets. Generate QC with the existing qc command, then validate using the validate command. Extra sequences accept mesh, fps (1–240) and loop (boolean); include_models accepts game-relative .mdl paths for external animation models. Includes are not local source files, so their presence is not checked by validate. Confirm skeleton compatibility, required animation sets, collision, hitboxes and model registration separately. This is a QC starting point, not a fully rigged or verified GMod player model. The optional Blender audit panel below is available; export and rig automation remain planned.
 
 ## Skeleton compatibility audit
 
 Run `imperial-model skeleton reference.smd walk.smd` to compare SMD node hierarchies by bone name and parent name. Reports missing/extra bones, parent differences, invalid references and cycles. Exit code 0 means the hierarchy matches; 1 means differences or invalid input. This checks hierarchy only, not transforms, weights, mesh topology, DMX files or engine compatibility. It never modifies either model.
+
+## Optional Blender mesh audit
+
+The single-file add-on [blender/imperial_model_audit.py](blender/imperial_model_audit.py) is a separate, local preflight tool. Install it through Blender's legacy add-on Install from Disk workflow where supported (target API: Blender 3.6+), enable Imperial Model Audit, select a mesh in Object Mode and open the 3D View sidebar > Imperial > Audit Active Mesh. The JSON report prints to Blender's system console or launch terminal; it is not uploaded.
+
+The report counts original mesh vertices and polygons, material slots, bones and deform groups, and flags unweighted, non-normalized, invalid or high-influence vertices. The default four-influence threshold is an advisory configurable property, not a claim about a specific Source compiler limit. The report inspects original mesh data rather than evaluated modifier output. It does not change the scene, generate weights, retarget bones, convert GLB/FBX to SMD, or guarantee Source compatibility. Unit tests use mock Blender objects; actual installation, UI and runtime behavior have not been verified in Blender.
+
+API references: https://docs.blender.org/api/current/bpy.types.Object.html and https://docs.blender.org/api/current/bpy.types.Bone.html.
